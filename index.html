@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vehicle IN / OUT Dashboard – HYD</title>
 <meta name="claude:search" content="Vehicle gate dashboard. Choose an Excel download of an entry sheet to see when each vehicle came in, when it went out and how long it stayed. Has date, vehicle and status filters.">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f3f5f4;--card:#fff;--ink:#17231f;--mut:#5d6b66;--line:#d8dfdc;--in:#0b7a55;--out:#2457b3;--warn:#a85b00;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111815;--card:#19221f;--ink:#e8efec;--mut:#9aaba4;--line:#2d3a35;--in:#4fd1a1;--out:#86adf5;--warn:#f0ad55;color-scheme:dark}}
@@ -25,7 +26,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white
 <body>
 <h1>Vehicle IN / OUT Dashboard – HYD</h1>
 <p>कौन सी गाड़ी कब आई, कब गई और कितनी देर रुकी।</p>
-<label class="f"><strong>Google Sheets Live Connection</strong><br><span id="connection">डेटा लोड हो रहा है…</span><br><small>यह dashboard हर 60 सेकंड में refresh होता है।</small></label>
+<label class="f"><strong>Google Sheets Live Connection</strong><br><span id="connection">डेटा लोड हो रहा है…</span><br><small>यह dashboard हर 60 सेकंड में refresh होता है।</small><br><br><strong>या Excel file चुनें:</strong> <input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
 <p id="msg" role="status"></p>
 <div id="app" hidden>
 <div class="bar">

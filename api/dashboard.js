@@ -1,5 +1,33 @@
 const { google } = require("googleapis");
 
+const PUBLIC_SPREADSHEET_ID = "1Y4TJ6GgeJ51zZCAFhLPq2RzamepLxjLskFKXG5sWMD4";
+
+async function readPublicSheet(spreadsheetId, sheetName) {
+  const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Google Sheet tab "${sheetName}" is not publicly accessible.`);
+  }
+
+  const text = await response.text();
+  const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);/);
+  if (!match) {
+    throw new Error(`Google Sheet tab "${sheetName}" could not be read.`);
+  }
+
+  const payload = JSON.parse(match[1]);
+  if (payload.status === "error") {
+    throw new Error(payload.errors?.map((error) => error.detailed_message || error.message).join("; ") || `Unable to read "${sheetName}".`);
+  }
+
+  const table = payload.table || {};
+  const header = (table.cols || []).slice(0, 9).map((column) => column.label || "");
+  const rows = (table.rows || []).map((row) =>
+    (row.c || []).slice(0, 9).map((cell) => cell ? (cell.f ?? cell.v ?? "") : "")
+  );
+  return [header, ...rows];
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -9,37 +37,45 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const spreadsheetId = process.env.GOOGLE_SHEET_ID;
+    const spreadsheetId = process.env.GOOGLE_SHEET_ID || PUBLIC_SPREADSHEET_ID;
     const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
     const privateKey = process.env.GOOGLE_PRIVATE_KEY;
 
-    if (!spreadsheetId || !clientEmail || !privateKey) {
-      throw new Error("Missing Vercel environment variables for Google Sheets.");
+    let inEntries;
+    let outEntries;
+
+    if (clientEmail && privateKey) {
+      const auth = new google.auth.JWT({
+        email: clientEmail,
+        key: privateKey.replace(/\\n/g, "\n"),
+        scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
+      });
+      const sheets = google.sheets({ version: "v4", auth });
+
+      const [inResult, outResult] = await Promise.all([
+        sheets.spreadsheets.values.get({
+          spreadsheetId,
+          range: "'In Entries'!A:I",
+          valueRenderOption: "FORMATTED_VALUE",
+        }),
+        sheets.spreadsheets.values.get({
+          spreadsheetId,
+          range: "'Out Entries'!A:I",
+          valueRenderOption: "FORMATTED_VALUE",
+        }),
+      ]);
+      inEntries = inResult.data.values || [];
+      outEntries = outResult.data.values || [];
+    } else {
+      [inEntries, outEntries] = await Promise.all([
+        readPublicSheet(spreadsheetId, "In Entries"),
+        readPublicSheet(spreadsheetId, "Out Entries"),
+      ]);
     }
 
-    const auth = new google.auth.JWT({
-      email: clientEmail,
-      key: privateKey.replace(/\\n/g, "\n"),
-      scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
-    });
-    const sheets = google.sheets({ version: "v4", auth });
-
-    const [inResult, outResult] = await Promise.all([
-      sheets.spreadsheets.values.get({
-        spreadsheetId,
-        range: "'In Entries'!A:I",
-        valueRenderOption: "FORMATTED_VALUE",
-      }),
-      sheets.spreadsheets.values.get({
-        spreadsheetId,
-        range: "'Out Entries'!A:I",
-        valueRenderOption: "FORMATTED_VALUE",
-      }),
-    ]);
-
     res.status(200).json({
-      inEntries: inResult.data.values || [],
-      outEntries: outResult.data.values || [],
+      inEntries,
+      outEntries,
       refreshedAt: new Date().toISOString(),
     });
   } catch (error) {
