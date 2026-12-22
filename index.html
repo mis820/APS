@@ -7,20 +7,33 @@
 <meta name="claude:search" content="Vehicle gate dashboard. Choose an Excel download of an entry sheet to see when each vehicle came in, when it went out and how long it stayed. Has date, vehicle and status filters.">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f3f5f4;--card:#fff;--ink:#17231f;--mut:#5d6b66;--line:#d8dfdc;--in:#0b7a55;--out:#2457b3;--warn:#a85b00;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111815;--card:#19221f;--ink:#e8efec;--mut:#9aaba4;--line:#2d3a35;--in:#4fd1a1;--out:#86adf5;--warn:#f0ad55;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#111815;--card:#19221f;--ink:#e8efec;--mut:#9aaba4;--line:#2d3a35;--in:#4fd1a1;--out:#86adf5;--warn:#f0ad55;color-scheme:dark}
-*{box-sizing:inherit}body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
-h1{margin:0 0 4px;font-size:1.5rem}p{margin:0 0 14px;color:var(--mut)}
-label.f{display:block;border:2px dashed var(--line);border-radius:8px;padding:16px;background:var(--card);margin-bottom:14px}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#edf3ff;--card:#fff;--ink:#172554;--mut:#526582;--line:#d5e1f4;--in:#07845c;--out:#315ed3;--warn:#b85c08;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10182b;--card:#19243b;--ink:#edf3ff;--mut:#acbad3;--line:#344461;--in:#59d5a6;--out:#92afff;--warn:#ffbd70;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10182b;--card:#19243b;--ink:#edf3ff;--mut:#acbad3;--line:#344461;--in:#59d5a6;--out:#92afff;--warn:#ffbd70;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;padding:20px;background:radial-gradient(ellipse at 90% 0,#d8e7ff 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
+h1{margin:-20px -20px 0;padding:24px 20px 8px;background:linear-gradient(115deg,#123b88,#315ed3 55%,#7048c8);color:#fff;font-size:1.7rem}
+h1+p{margin:0 -20px 16px;padding:0 20px 18px;background:linear-gradient(115deg,#123b88,#315ed3 55%,#7048c8);color:#e5edff!important;font-size:1.05rem}
+p{margin:0 0 14px;color:var(--mut)}
+label.f{display:block;border:1px solid #a9d9ce;border-left:5px solid #10a77b;border-radius:12px;padding:16px;background:linear-gradient(120deg,#e4fff5,#f0f8ff 72%,#f2edff);margin-bottom:14px;box-shadow:0 8px 22px #233d7020}
 .bar,.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
-input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px}
-.stats div{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.bar{padding:12px;border-radius:12px;background:linear-gradient(110deg,#e4edff,#f3ecff);border:1px solid var(--line)}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid #b9c9e3;border-radius:8px;padding:8px}
+input:focus,select:focus{outline:3px solid #7299f455;border-color:#557be0}
+.stats div{flex:1 1 130px;border:0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 20px #233d7018}
+.stats div:nth-child(1){background:linear-gradient(135deg,#d8fff0,#f2fff9);color:#087653}
+.stats div:nth-child(2){background:linear-gradient(135deg,#dceaff,#f3f7ff);color:#2852bd}
+.stats div:nth-child(3){background:linear-gradient(135deg,#ffedda,#fff8ef);color:#a44e05}
+.stats div:nth-child(4){background:linear-gradient(135deg,#eee3ff,#faf6ff);color:#7040b5}
 .stats b{display:block;font-size:1.6rem}
-.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px #233d7018}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-.i{color:var(--in)}.o{color:var(--out)}.w{color:var(--warn)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:linear-gradient(100deg,#173c83,#315ed3 65%,#6249b5);color:#fff;font-weight:650}
+tbody tr:nth-child(even){background:#f4f7ff}
+tbody tr:hover{background:#e9f4ff}
+.i{color:var(--in);font-weight:600}.o{color:var(--out);font-weight:600}.w{color:var(--warn);font-weight:650}
+@media(prefers-color-scheme:dark){tbody tr:nth-child(even){background:#202e49}tbody tr:hover{background:#263b5d}.stats div{color:var(--ink)!important;background:linear-gradient(135deg,#24385c,#2d3157)}label.f,.bar{background:linear-gradient(120deg,#1a3541,#202b48)}}
 </style>
 </head>
 <body>
