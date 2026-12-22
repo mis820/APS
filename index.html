@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vehicle IN / OUT Dashboard – HYD</title>
-<meta name="claude:search" content="Vehicle gate dashboard. Choose an Excel download of an entry sheet to see when each vehicle came in, when it went out and how long it stayed. Has date, vehicle and status filters.">
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<meta name="claude:search" content="Live vehicle gate dashboard showing when each vehicle came in, went out and how long it stayed. Includes date, vehicle and status filters.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#edf3ff;--card:#fff;--ink:#172554;--mut:#526582;--line:#d5e1f4;--in:#07845c;--out:#315ed3;--warn:#b85c08;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10182b;--card:#19243b;--ink:#edf3ff;--mut:#acbad3;--line:#344461;--in:#59d5a6;--out:#92afff;--warn:#ffbd70;color-scheme:dark}}
@@ -15,7 +14,6 @@ body{margin:0;padding:20px;background:radial-gradient(ellipse at 90% 0,#d8e7ff 0
 h1{margin:-20px -20px 0;padding:24px 20px 8px;background:linear-gradient(115deg,#123b88,#315ed3 55%,#7048c8);color:#fff;font-size:1.7rem}
 h1+p{margin:0 -20px 16px;padding:0 20px 18px;background:linear-gradient(115deg,#123b88,#315ed3 55%,#7048c8);color:#e5edff!important;font-size:1.05rem}
 p{margin:0 0 14px;color:var(--mut)}
-label.f{display:block;border:1px solid #a9d9ce;border-left:5px solid #10a77b;border-radius:12px;padding:16px;background:linear-gradient(120deg,#e4fff5,#f0f8ff 72%,#f2edff);margin-bottom:14px;box-shadow:0 8px 22px #233d7020}
 .bar,.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .bar{padding:12px;border-radius:12px;background:linear-gradient(110deg,#e4edff,#f3ecff);border:1px solid var(--line)}
 input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid #b9c9e3;border-radius:8px;padding:8px}
@@ -33,13 +31,12 @@ th{background:linear-gradient(100deg,#173c83,#315ed3 65%,#6249b5);color:#fff;fon
 tbody tr:nth-child(even){background:#f4f7ff}
 tbody tr:hover{background:#e9f4ff}
 .i{color:var(--in);font-weight:600}.o{color:var(--out);font-weight:600}.w{color:var(--warn);font-weight:650}
-@media(prefers-color-scheme:dark){tbody tr:nth-child(even){background:#202e49}tbody tr:hover{background:#263b5d}.stats div{color:var(--ink)!important;background:linear-gradient(135deg,#24385c,#2d3157)}label.f,.bar{background:linear-gradient(120deg,#1a3541,#202b48)}}
+@media(prefers-color-scheme:dark){tbody tr:nth-child(even){background:#202e49}tbody tr:hover{background:#263b5d}.stats div{color:var(--ink)!important;background:linear-gradient(135deg,#24385c,#2d3157)}.bar{background:linear-gradient(120deg,#1a3541,#202b48)}}
 </style>
 </head>
 <body>
 <h1>Vehicle IN / OUT Dashboard – HYD</h1>
 <p>कौन सी गाड़ी कब आई, कब गई और कितनी देर रुकी।</p>
-<label class="f"><strong>Google Sheets Live Connection</strong><br><span id="connection">डेटा लोड हो रहा है…</span><br><small>यह dashboard हर 60 सेकंड में refresh होता है।</small><br><br><strong>या Excel file चुनें:</strong> <input type="file" id="file" accept=".xlsx,.xls,.csv"></label>
 <p id="msg" role="status"></p>
 <div id="app" hidden>
 <div class="bar">
@@ -87,11 +84,9 @@ async function loadDashboard(){
     if(!$('from').value) $('from').value=day(last-6*864e5);
     if(!$('to').value) $('to').value=day(last);
     $('app').hidden=false;
-    $('connection').textContent='Connected • आखिरी entry: '+fmt(last)+' • Last refresh: '+new Date().toLocaleTimeString('en-IN');
     $('msg').textContent='';
     render();
   }catch(err){
-    $('connection').textContent='Connection error';
     $('msg').textContent='डेटा लोड नहीं हुआ: '+err.message;
     $('app').hidden=true;
   }
@@ -118,17 +113,6 @@ function render(){
   $('stats').innerHTML=[['गाड़ी आई (IN)',list.filter(x=>x.in!=null).length],['गाड़ी गई (OUT)',list.filter(x=>x.out!=null).length],['अभी अंदर',list.filter(x=>x.s==='अंदर है').length],['औसत रुकने का समय',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—']].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('');
   $('rows').innerHTML=list.map(x=>'<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.s==='पूरा'?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='पूरा'?'':'w')+'">'+x.s+'</td></tr>').join('')||'<tr><td colspan="7">इस filter में कोई entry नहीं है।</td></tr>';
 }
-$('file').onchange=async e=>{
-  try{
-    const wb=XLSX.read(await e.target.files[0].arrayBuffer());
-    const ev=[...read(wb,'In Entries','IN'),...read(wb,'Out Entries','OUT')];
-    if(!ev.length)throw new Error('कोई entry नहीं मिली');
-    trips=build(ev);
-    const last=Math.max(...ev.map(x=>x.t));
-    $('to').value=day(last);$('from').value=day(last-6*864e5);
-    $('app').hidden=false;$('msg').textContent='आखिरी entry: '+fmt(last);render();
-  }catch(err){$('msg').textContent='File पढ़ी नहीं जा सकी: '+err.message;$('app').hidden=true;}
-};
 ['from','to','q','st'].forEach(i=>$(i).oninput=render);
 </script>
 </body>
