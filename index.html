@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vehicle IN / OUT Dashboard – HYD</title>
+<meta name="claude:search" content="Vehicle gate dashboard. Choose an Excel download of an entry sheet to see when each vehicle came in, when it went out and how long it stayed. Has date, vehicle and status filters.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f3f5f4;--card:#fff;--ink:#17231f;--mut:#5d6b66;--line:#d8dfdc;--in:#0b7a55;--out:#2457b3;--warn:#a85b00;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111815;--card:#19221f;--ink:#e8efec;--mut:#9aaba4;--line:#2d3a35;--in:#4fd1a1;--out:#86adf5;--warn:#f0ad55;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111815;--card:#19221f;--ink:#e8efec;--mut:#9aaba4;--line:#2d3a35;--in:#4fd1a1;--out:#86adf5;--warn:#f0ad55;color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
+h1{margin:0 0 4px;font-size:1.5rem}p{margin:0 0 14px;color:var(--mut)}
+label.f{display:block;border:2px dashed var(--line);border-radius:8px;padding:16px;background:var(--card);margin-bottom:14px}
+.bar,.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px}
+.stats div{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.stats b{display:block;font-size:1.6rem}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.i{color:var(--in)}.o{color:var(--out)}.w{color:var(--warn)}
+</style>
+</head>
+<body>
+<h1>Vehicle IN / OUT Dashboard – HYD</h1>
+<p>कौन सी गाड़ी कब आई, कब गई और कितनी देर रुकी।</p>
+<label class="f"><strong>Google Sheets Live Connection</strong><br><span id="connection">डेटा लोड हो रहा है…</span><br><small>यह dashboard हर 60 सेकंड में refresh होता है।</small></label>
+<p id="msg" role="status"></p>
+<div id="app" hidden>
+<div class="bar">
+<label>From <input type="date" id="from"></label>
+<label>To <input type="date" id="to"></label>
+<input id="q" placeholder="Vehicle number / driver">
+<select id="st"><option value="">सभी status</option><option>पूरा</option><option>अंदर है</option><option>OUT entry नहीं</option><option>IN entry नहीं</option></select>
+</div>
+<div class="stats" id="stats"></div>
+<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Driver</th><th>Purpose</th><th>IN (आई)</th><th>OUT (गई)</th><th>रुकी</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), MAX=72*36e5;
+let trips=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function time(v){
+  if(typeof v==='number')return Math.round((v-25569)*86400)*1000;
+  const m=String(v??'').match(/^(\d+)\/(\d+)\/(\d{4}) (\d+):(\d+)/);
+  return m?Date.UTC(m[3],m[1]-1,m[2],m[4],m[5]):null;
+}
+const fmt=t=>t==null?'—':new Date(t).toLocaleString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const day=t=>new Date(t).toISOString().slice(0,10);
+const dur=ms=>Math.floor(ms/36e5)+'h '+Math.round(ms%36e5/6e4)%60+'m';
+
+function readRows(rows,type){
+  return (rows||[]).slice(1).map(r=>({
+    type,
+    t:time(r[0]),
+    p:String(r[1]??''),
+    d:r[5],
+    v:String(r[7]??'').trim(),
+    k:String(r[7]??'').toUpperCase().replace(/[^A-Z0-9]/g,'')
+  })).filter(e=>e.t!=null&&e.k);
+}
+async function loadDashboard(){
+  try{
+    const res=await fetch('/api/dashboard',{cache:'no-store'});
+    const payload=await res.json();
+    if(!res.ok) throw new Error(payload.error||'Google Sheets data could not be loaded');
+    const ev=[...readRows(payload.inEntries,'IN'),...readRows(payload.outEntries,'OUT')];
+    if(!ev.length) throw new Error('कोई entry नहीं मिली। Sheet tabs और columns जाँचें।');
+    trips=build(ev);
+    const last=Math.max(...ev.map(x=>x.t));
+    if(!$('from').value) $('from').value=day(last-6*864e5);
+    if(!$('to').value) $('to').value=day(last);
+    $('app').hidden=false;
+    $('connection').textContent='Connected • आखिरी entry: '+fmt(last)+' • Last refresh: '+new Date().toLocaleTimeString('en-IN');
+    $('msg').textContent='';
+    render();
+  }catch(err){
+    $('connection').textContent='Connection error';
+    $('msg').textContent='डेटा लोड नहीं हुआ: '+err.message;
+    $('app').hidden=true;
+  }
+}
+loadDashboard();
+setInterval(loadDashboard,60000);
+function build(ev){
+  ev.sort((a,b)=>a.t-b.t);
+  const open={},out=[];
+  for(const e of ev){
+    if(e.type==='IN'){const x={v:e.v,k:e.k,d:e.d,p:e.p.split('/')[0],in:e.t,out:null};open[e.k]=x;out.push(x);}
+    else{const x=open[e.k];
+      if(x&&e.t-x.in<=MAX){x.out=e.t;delete open[e.k];}
+      else out.push({v:e.v,k:e.k,d:e.d,p:'',in:null,out:e.t});}
+  }
+  const last=ev[ev.length-1].t;
+  for(const x of out)x.s=x.in==null?'IN entry नहीं':x.out!=null?'पूरा':last-x.in<=MAX?'अंदर है':'OUT entry नहीं';
+  return out.reverse();
+}
+function render(){
+  const f=$('from').value,t=$('to').value,q=$('q').value.toUpperCase().replace(/\s|-/g,''),s=$('st').value;
+  const list=trips.filter(x=>{const d=day(x.in??x.out);return(!f||d>=f)&&(!t||d<=t)&&(!s||x.s===s)&&(!q||(x.k+String(x.d??'').toUpperCase().replace(/\s/g,'')).includes(q));});
+  const done=list.filter(x=>x.s==='पूरा');
+  $('stats').innerHTML=[['गाड़ी आई (IN)',list.filter(x=>x.in!=null).length],['गाड़ी गई (OUT)',list.filter(x=>x.out!=null).length],['अभी अंदर',list.filter(x=>x.s==='अंदर है').length],['औसत रुकने का समय',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—']].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('');
+  $('rows').innerHTML=list.map(x=>'<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.s==='पूरा'?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='पूरा'?'':'w')+'">'+x.s+'</td></tr>').join('')||'<tr><td colspan="7">इस filter में कोई entry नहीं है।</td></tr>';
+}
+$('file').onchange=async e=>{
+  try{
+    const wb=XLSX.read(await e.target.files[0].arrayBuffer());
+    const ev=[...read(wb,'In Entries','IN'),...read(wb,'Out Entries','OUT')];
+    if(!ev.length)throw new Error('कोई entry नहीं मिली');
+    trips=build(ev);
+    const last=Math.max(...ev.map(x=>x.t));
+    $('to').value=day(last);$('from').value=day(last-6*864e5);
+    $('app').hidden=false;$('msg').textContent='आखिरी entry: '+fmt(last);render();
+  }catch(err){$('msg').textContent='File पढ़ी नहीं जा सकी: '+err.message;$('app').hidden=true;}
+};
+['from','to','q','st'].forEach(i=>$(i).oninput=render);
+</script>
+</body>
+</html>
