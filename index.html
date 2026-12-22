@@ -11,8 +11,7 @@
 :root[data-theme=dark]{--bg:#10182b;--card:#19243b;--ink:#edf3ff;--mut:#acbad3;--line:#344461;--in:#59d5a6;--out:#92afff;--warn:#ffbd70;color-scheme:dark}
 *{box-sizing:inherit}
 body{margin:0;padding:20px;background:radial-gradient(ellipse at 90% 0,#d8e7ff 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
-h1{margin:-20px -20px 0;padding:24px 20px 8px;background:linear-gradient(115deg,#123b88,#315ed3 55%,#7048c8);color:#fff;font-size:1.7rem}
-h1+p{margin:0 -20px 16px;padding:0 20px 18px;background:linear-gradient(115deg,#123b88,#315ed3 55%,#7048c8);color:#e5edff!important;font-size:1.05rem}
+h1{margin:-20px -20px 16px;padding:24px 20px;background:linear-gradient(115deg,#123b88,#315ed3 55%,#7048c8);color:#fff;font-size:1.7rem}
 p{margin:0 0 14px;color:var(--mut)}
 .bar,.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .bar{padding:12px;border-radius:12px;background:linear-gradient(110deg,#e4edff,#f3ecff);border:1px solid var(--line)}
@@ -36,7 +35,6 @@ tbody tr:hover{background:#e9f4ff}
 </head>
 <body>
 <h1>Vehicle IN / OUT Dashboard – HYD</h1>
-<p>कौन सी गाड़ी कब आई, कब गई और कितनी देर रुकी।</p>
 <p id="msg" role="status"></p>
 <div id="app" hidden>
 <div class="bar">
