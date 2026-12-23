@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -48,10 +48,10 @@ tbody tr:hover{background:#e9f4ff}
 <label>From <input type="date" id="from"></label>
 <label>To <input type="date" id="to"></label>
 <input id="q" placeholder="Vehicle number / driver">
-<select id="st"><option value="">सभी status</option><option>पूरा</option><option>अंदर है</option><option>OUT entry नहीं</option><option>IN entry नहीं</option></select>
+<select id="st"><option value="">All statuses</option><option>IN</option><option>OUT</option></select>
 </div>
 <div class="stats" id="stats"></div>
-<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Driver</th><th>Purpose</th><th>IN (आई)</th><th>OUT (गई)</th><th>रुकी</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
 <footer class="brand-footer">
 <img class="brand-logo" src="assets/amarpreet-logo.jpeg" alt="AP Amar Preet Shuttering and Scaffolding">
@@ -86,7 +86,7 @@ async function loadDashboard(){
     const payload=await res.json();
     if(!res.ok) throw new Error(payload.error||'Google Sheets data could not be loaded');
     const ev=[...readRows(payload.inEntries,'IN'),...readRows(payload.outEntries,'OUT')];
-    if(!ev.length) throw new Error('कोई entry नहीं मिली। Sheet tabs और columns जाँचें।');
+    if(!ev.length) throw new Error('No entries found. Check the sheet tabs and columns.');
     trips=build(ev);
     const last=Math.max(...ev.map(x=>x.t));
     if(!$('from').value) $('from').value=day(last-6*864e5);
@@ -95,7 +95,7 @@ async function loadDashboard(){
     $('msg').textContent='';
     render();
   }catch(err){
-    $('msg').textContent='डेटा लोड नहीं हुआ: '+err.message;
+    $('msg').textContent='Data failed to load: '+err.message;
     $('app').hidden=true;
   }
 }
@@ -110,16 +110,15 @@ function build(ev){
       if(x&&e.t-x.in<=MAX){x.out=e.t;delete open[e.k];}
       else out.push({v:e.v,k:e.k,d:e.d,p:'',in:null,out:e.t});}
   }
-  const last=ev[ev.length-1].t;
-  for(const x of out)x.s=x.in==null?'IN entry नहीं':x.out!=null?'पूरा':last-x.in<=MAX?'अंदर है':'OUT entry नहीं';
+  for(const x of out)x.s=x.in==null||x.out!=null?'OUT':'IN';
   return out.reverse();
 }
 function render(){
   const f=$('from').value,t=$('to').value,q=$('q').value.toUpperCase().replace(/\s|-/g,''),s=$('st').value;
   const list=trips.filter(x=>{const d=day(x.in??x.out);return(!f||d>=f)&&(!t||d<=t)&&(!s||x.s===s)&&(!q||(x.k+String(x.d??'').toUpperCase().replace(/\s/g,'')).includes(q));});
-  const done=list.filter(x=>x.s==='पूरा');
-  $('stats').innerHTML=[['गाड़ी आई (IN)',list.filter(x=>x.in!=null).length],['गाड़ी गई (OUT)',list.filter(x=>x.out!=null).length],['अभी अंदर',list.filter(x=>x.s==='अंदर है').length],['औसत रुकने का समय',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—']].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('');
-  $('rows').innerHTML=list.map(x=>'<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.s==='पूरा'?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='पूरा'?'':'w')+'">'+x.s+'</td></tr>').join('')||'<tr><td colspan="7">इस filter में कोई entry नहीं है।</td></tr>';
+  const done=list.filter(x=>x.in!=null&&x.out!=null);
+  $('stats').innerHTML=[['Vehicles IN',list.filter(x=>x.in!=null).length],['Vehicles OUT',list.filter(x=>x.out!=null).length],['Currently Inside',list.filter(x=>x.s==='IN').length],['Average Stay',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—']].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('');
+  $('rows').innerHTML=list.map(x=>'<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>').join('')||'<tr><td colspan="7">No entries match these filters.</td></tr>';
 }
 ['from','to','q','st'].forEach(i=>$(i).oninput=render);
 </script>
