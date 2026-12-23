@@ -88,9 +88,6 @@ async function loadDashboard(){
     const ev=[...readRows(payload.inEntries,'IN'),...readRows(payload.outEntries,'OUT')];
     if(!ev.length) throw new Error('No entries found. Check the sheet tabs and columns.');
     trips=build(ev);
-    const last=Math.max(...ev.map(x=>x.t));
-    if(!$('from').value) $('from').value=day(last-6*864e5);
-    if(!$('to').value) $('to').value=day(last);
     $('app').hidden=false;
     $('msg').textContent='';
     render();
