@@ -21,17 +21,19 @@ h1{margin:0;color:#fff;font-size:clamp(1.25rem,3vw,1.7rem)}
 .theme-toggle:focus-visible{outline:3px solid #7299f455}
 .brand-logo{display:block;width:clamp(160px,18vw,240px);height:clamp(80px,9vw,120px);object-fit:cover;object-position:center 49%;border:1px solid #b89a55;border-radius:8px}
 .brand-footer{display:flex;justify-content:center;margin:18px -20px -20px;padding:12px 20px;background:linear-gradient(120deg,#07111f,#102746)}
-@media(max-width:560px){.brandbar{align-items:flex-start;flex-direction:column}.brand-logo{width:160px;height:80px}}
+@media(max-width:560px){.brandbar{align-items:flex-start;flex-direction:column}.brand-actions{flex-wrap:wrap;max-width:100%}.brand-logo{width:160px;height:80px}}
 p{margin:0 0 14px;color:var(--mut)}
 .bar,.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .bar{padding:12px;border-radius:12px;background:linear-gradient(110deg,#e4edff,#f3ecff);border:1px solid var(--line)}
 input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid #b9c9e3;border-radius:8px;padding:8px}
 input:focus,select:focus{outline:3px solid #7299f455;border-color:#557be0}
-.stats div{flex:1 1 130px;border:0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 20px #233d7018}
+.stats div{flex:1 1 150px;border:0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 20px #233d7018}
 .stats div:nth-child(1){background:linear-gradient(135deg,#d8fff0,#f2fff9);color:#087653}
 .stats div:nth-child(2){background:linear-gradient(135deg,#dceaff,#f3f7ff);color:#2852bd}
 .stats div:nth-child(3){background:linear-gradient(135deg,#ffedda,#fff8ef);color:#a44e05}
 .stats div:nth-child(4){background:linear-gradient(135deg,#eee3ff,#faf6ff);color:#7040b5}
+.stat-label{display:flex;align-items:center;gap:8px}
+.stat-icon{width:32px;height:24px;flex:none}
 .stats b{display:block;font-size:1.6rem}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px #233d7018}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -90,6 +92,8 @@ function time(v){
 const fmt=t=>t==null?'—':new Date(t).toLocaleString('en-IN',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const day=t=>new Date(t).toISOString().slice(0,10);
 const dur=ms=>Math.floor(ms/36e5)+'h '+Math.round(ms%36e5/6e4)%60+'m';
+const inIcon='<svg class="stat-icon" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11m-4-4 4 4-4 4"/><path d="M17 20l3-9h12l4 9"/><path d="M13 20h26a2 2 0 0 1 2 2v4H11v-4a2 2 0 0 1 2-2Z"/><circle cx="17" cy="26" r="3"/><circle cx="35" cy="26" r="3"/></svg>';
+const outIcon='<svg class="stat-icon" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M35 7h10m-4-4 4 4-4 4"/><path d="M8 20l3-9h12l4 9"/><path d="M5 20h26a2 2 0 0 1 2 2v4H3v-4a2 2 0 0 1 2-2Z"/><circle cx="9" cy="26" r="3"/><circle cx="27" cy="26" r="3"/></svg>';
 
 function readRows(rows,type){
   return (rows||[]).slice(1).map(r=>({
@@ -135,7 +139,8 @@ function render(){
   const f=$('from').value,t=$('to').value,q=$('q').value.toUpperCase().replace(/\s|-/g,''),s=$('st').value;
   const list=trips.filter(x=>{const d=day(x.in??x.out);return(!f||d>=f)&&(!t||d<=t)&&(!s||x.s===s)&&(!q||(x.k+String(x.d??'').toUpperCase().replace(/\s/g,'')).includes(q));});
   const done=list.filter(x=>x.in!=null&&x.out!=null);
-  $('stats').innerHTML=[['Vehicles IN',list.filter(x=>x.in!=null).length],['Vehicles OUT',list.filter(x=>x.out!=null).length],['Currently Inside',list.filter(x=>x.s==='IN').length],['Average Stay',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—']].map(a=>'<div>'+a[0]+'<b>'+a[1]+'</b></div>').join('');
+  const stats=[['Vehicles IN',list.filter(x=>x.in!=null).length,inIcon],['Vehicles OUT',list.filter(x=>x.out!=null).length,outIcon],['Currently Inside',list.filter(x=>x.s==='IN').length,''],['Average Stay',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—','']];
+  $('stats').innerHTML=stats.map(([label,value,icon])=>'<div><span class="stat-label">'+icon+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
   $('rows').innerHTML=list.map(x=>'<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>').join('')||'<tr><td colspan="7">No entries match these filters.</td></tr>';
 }
 ['from','to','q','st'].forEach(i=>$(i).oninput=render);
