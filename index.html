@@ -13,9 +13,9 @@
 body{margin:0;padding:20px;background:radial-gradient(ellipse at 90% 0,#d8e7ff 0,transparent 38%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:-20px -20px 18px;padding:16px 20px;background:linear-gradient(120deg,#07111f,#102746);color:#fff}
 h1{margin:0;color:#fff;font-size:clamp(1.25rem,3vw,1.7rem)}
-.brand-logo{display:block;width:300px;max-width:100%;height:auto;object-fit:contain;border:1px solid #b89a55;border-radius:8px}
+.brand-logo{display:block;width:360px;max-width:100%;height:auto;object-fit:contain;border:1px solid #b89a55;border-radius:8px}
 .brand-footer{display:flex;justify-content:center;margin:18px -20px -20px;padding:12px 20px;background:linear-gradient(120deg,#07111f,#102746)}
-@media(max-width:560px){.brandbar{align-items:flex-start;flex-direction:column}.brand-logo{width:min(280px,100%)}}
+@media(max-width:560px){.brandbar{align-items:flex-start;flex-direction:column}.brand-logo{width:min(360px,100%)}}
 p{margin:0 0 14px;color:var(--mut)}
 .bar,.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .bar{padding:12px;border-radius:12px;background:linear-gradient(110deg,#e4edff,#f3ecff);border:1px solid var(--line)}
@@ -40,7 +40,7 @@ tbody tr:hover{background:#e9f4ff}
 <body>
 <header class="brandbar">
 <h1>Vehicle IN / OUT Dashboard – HYD</h1>
-<img class="brand-logo" src="assets/amarpreet-scaffolding.png" alt="AP Amar Preet Shuttering and Scaffolding">
+<img class="brand-logo" src="assets/amarpreet-scaffolding.png?v=2" alt="AP Amar Preet Shuttering and Scaffolding">
 </header>
 <p id="msg" role="status"></p>
 <div id="app" hidden>
@@ -54,7 +54,7 @@ tbody tr:hover{background:#e9f4ff}
 <div class="wrap"><table><thead><tr><th>Vehicle</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
 <footer class="brand-footer">
-<img class="brand-logo" src="assets/amarpreet-scaffolding.png" alt="AP Amar Preet Shuttering and Scaffolding">
+<img class="brand-logo" src="assets/amarpreet-scaffolding.png?v=2" alt="AP Amar Preet Shuttering and Scaffolding">
 </footer>
 
 <script>
