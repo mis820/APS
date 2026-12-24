@@ -14,6 +14,9 @@ body{margin:0;padding:20px;background:radial-gradient(ellipse at 90% 0,#d8e7ff 0
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:-20px -20px 18px;padding:16px 20px;background:linear-gradient(120deg,#07111f,#102746);color:#fff}
 h1{margin:0;color:#fff;font-size:clamp(1.25rem,3vw,1.7rem)}
 .brand-actions{display:flex;align-items:center;gap:12px}
+.sheet-link{display:inline-flex;align-items:center;min-height:42px;padding:0 12px;border:1px solid #b89a55;border-radius:8px;background:#0f2444;color:#fff;text-decoration:none;font-size:.9rem;font-weight:600;white-space:nowrap}
+.sheet-link:hover{background:#17365d}
+.sheet-link:focus-visible{outline:3px solid #7299f455}
 .theme-toggle{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #b89a55;border-radius:50%;background:#0f2444;color:#ffd166;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 4px 12px #0004}
 .theme-toggle:focus-visible{outline:3px solid #7299f455}
 .brand-logo{display:block;width:clamp(160px,18vw,240px);height:clamp(80px,9vw,120px);object-fit:cover;object-position:center 49%;border:1px solid #b89a55;border-radius:8px}
@@ -44,6 +47,7 @@ tbody tr:hover{background:#e9f4ff}
 <header class="brandbar">
 <h1>Vehicle IN / OUT Dashboard – HYD</h1>
 <div class="brand-actions">
+<a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1Y4TJ6GgeJ51zZCAFhLPq2RzamepLxjLskFKXG5sWMD4/edit" target="_blank" rel="noopener noreferrer">Open Google Sheet</a>
 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch theme">&#9788;</button>
 <img class="brand-logo" src="assets/amarpreet-logo.jpeg?v=2" alt="AP Amar Preet Shuttering and Scaffolding">
 </div>
