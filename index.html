@@ -44,8 +44,7 @@ tbody tr:nth-child(even){background:#f4f7ff}
 tbody tr:hover{background:#e9f4ff}
 .vehicle-photos{display:flex;align-items:center;gap:8px}
 .vehicle-photo-item{display:flex;align-items:center;gap:4px;font-size:.75rem}
-.vehicle-photo-link{display:flex;align-items:center;gap:4px;color:var(--out);text-decoration:underline}
-.vehicle-photo{display:block;width:44px;height:34px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.vehicle-photo-link{color:var(--out);text-decoration:underline}
 .i{color:var(--in);font-weight:600}.o{color:var(--out);font-weight:600}.w{color:var(--warn);font-weight:650}
 :root[data-theme=dark] tbody tr:nth-child(even){background:#202e49}
 :root[data-theme=dark] tbody tr:hover{background:#263b5d}
@@ -71,7 +70,7 @@ tbody tr:hover{background:#e9f4ff}
 <select id="st"><option value="">All statuses</option><option>IN</option><option>OUT</option></select>
 </div>
 <div class="stats" id="stats"></div>
-<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Vehicle Photos</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Vehicle Photo URLs</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
 <footer class="brand-footer">
 <img class="brand-logo" src="assets/amarpreet-logo.jpeg?v=2" alt="AP Amar Preet Shuttering and Scaffolding">
@@ -156,12 +155,12 @@ function render(){
   const done=list.filter(x=>x.in!=null&&x.out!=null);
   const stats=[['Vehicles IN',list.filter(x=>x.in!=null).length,inIcon],['Vehicles OUT',list.filter(x=>x.out!=null).length,outIcon],['Currently Inside',list.filter(x=>x.s==='IN').length,''],['Average Stay',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—','']];
   $('stats').innerHTML=stats.map(([label,value,icon])=>'<div><span class="stat-label">'+icon+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
-  const photoItem=(value,label,vehicle)=>{
+  const photoItem=(value,label)=>{
     const url=safePhotoUrl(value);
-    return url?'<span class="vehicle-photo-item"><a class="vehicle-photo-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+label+' URL<img class="vehicle-photo" src="'+esc(url)+'" alt="'+esc(vehicle+' '+label+' photo')+'" loading="lazy" referrerpolicy="no-referrer"></a></span>':'';
+    return url?'<span class="vehicle-photo-item"><a class="vehicle-photo-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+label+' URL</a></span>':'';
   };
   $('rows').innerHTML=list.map(x=>{
-    const photos=photoItem(x.inPhoto,'IN',x.v)+photoItem(x.outPhoto,'OUT',x.v);
+    const photos=photoItem(x.inPhoto,'IN')+photoItem(x.outPhoto,'OUT');
     return '<tr><td><b>'+esc(x.v)+'</b></td><td><div class="vehicle-photos">'+(photos||'—')+'</div></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>';
   }).join('')||'<tr><td colspan="8">No entries match these filters.</td></tr>';
 }
