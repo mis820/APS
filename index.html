@@ -43,7 +43,8 @@ th{background:linear-gradient(100deg,#173c83,#315ed3 65%,#6249b5);color:#fff;fon
 tbody tr:nth-child(even){background:#f4f7ff}
 tbody tr:hover{background:#e9f4ff}
 .vehicle-photos{display:flex;align-items:center;gap:8px}
-.vehicle-photo-item{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:.75rem}
+.vehicle-photo-item{display:flex;align-items:center;gap:4px;font-size:.75rem}
+.vehicle-photo-link{display:flex;align-items:center;gap:4px;color:var(--out);text-decoration:underline}
 .vehicle-photo{display:block;width:44px;height:34px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .i{color:var(--in);font-weight:600}.o{color:var(--out);font-weight:600}.w{color:var(--warn);font-weight:650}
 :root[data-theme=dark] tbody tr:nth-child(even){background:#202e49}
@@ -157,7 +158,7 @@ function render(){
   $('stats').innerHTML=stats.map(([label,value,icon])=>'<div><span class="stat-label">'+icon+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
   const photoItem=(value,label,vehicle)=>{
     const url=safePhotoUrl(value);
-    return url?'<span class="vehicle-photo-item">'+label+'<img class="vehicle-photo" src="'+esc(url)+'" alt="'+esc(vehicle+' '+label+' photo')+'" loading="lazy" referrerpolicy="no-referrer"></span>':'';
+    return url?'<span class="vehicle-photo-item"><a class="vehicle-photo-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(url)+'">'+label+' URL<img class="vehicle-photo" src="'+esc(url)+'" alt="'+esc(vehicle+' '+label+' photo')+'" loading="lazy" referrerpolicy="no-referrer"></a></span>':'';
   };
   $('rows').innerHTML=list.map(x=>{
     const photos=photoItem(x.inPhoto,'IN',x.v)+photoItem(x.outPhoto,'OUT',x.v);
