@@ -27,20 +27,24 @@ p{margin:0 0 14px;color:var(--mut)}
 .bar{padding:12px;border-radius:12px;background:linear-gradient(110deg,#e4edff,#f3ecff);border:1px solid var(--line)}
 input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid #b9c9e3;border-radius:8px;padding:8px}
 input:focus,select:focus{outline:3px solid #7299f455;border-color:#557be0}
-.stats div{flex:1 1 150px;border:0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 20px #233d7018}
+.stats div{position:relative;overflow:hidden;flex:1 1 150px;border:0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 20px #233d7018}
 .stats div:nth-child(1){background:linear-gradient(135deg,#d8fff0,#f2fff9);color:#087653}
 .stats div:nth-child(2){background:linear-gradient(135deg,#dceaff,#f3f7ff);color:#2852bd}
 .stats div:nth-child(3){background:linear-gradient(135deg,#ffedda,#fff8ef);color:#a44e05}
 .stats div:nth-child(4){background:linear-gradient(135deg,#eee3ff,#faf6ff);color:#7040b5}
 .stat-label{display:flex;align-items:center;gap:8px}
-.stat-icon{width:32px;height:24px;flex:none}
-.stats b{display:block;font-size:1.6rem}
+.stat-icon{position:absolute;top:8px;right:10px;width:72px;height:48px;flex:none;opacity:.22;pointer-events:none}
+.stats b{position:relative;z-index:1;display:block;font-size:1.6rem}
+.stat-label{position:relative;z-index:1}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px #233d7018}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{background:linear-gradient(100deg,#173c83,#315ed3 65%,#6249b5);color:#fff;font-weight:650}
 tbody tr:nth-child(even){background:#f4f7ff}
 tbody tr:hover{background:#e9f4ff}
+.vehicle-photos{display:flex;align-items:center;gap:8px}
+.vehicle-photo-item{display:flex;align-items:center;gap:4px;color:var(--mut);font-size:.75rem}
+.vehicle-photo{display:block;width:44px;height:34px;object-fit:cover;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .i{color:var(--in);font-weight:600}.o{color:var(--out);font-weight:600}.w{color:var(--warn);font-weight:650}
 :root[data-theme=dark] tbody tr:nth-child(even){background:#202e49}
 :root[data-theme=dark] tbody tr:hover{background:#263b5d}
@@ -66,7 +70,7 @@ tbody tr:hover{background:#e9f4ff}
 <select id="st"><option value="">All statuses</option><option>IN</option><option>OUT</option></select>
 </div>
 <div class="stats" id="stats"></div>
-<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Vehicle Photos</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
 <footer class="brand-footer">
 <img class="brand-logo" src="assets/amarpreet-logo.jpeg?v=2" alt="AP Amar Preet Shuttering and Scaffolding">
@@ -87,6 +91,12 @@ function setTheme(theme){
 setTheme(localStorage.getItem('dashboard-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
 themeToggle.addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function safePhotoUrl(value){
+  try{
+    const url=new URL(String(value??'').trim());
+    return url.protocol==='https:'||url.protocol==='http:'?url.href:'';
+  }catch{return '';}
+}
 function time(v){
   if(typeof v==='number')return Math.round((v-25569)*86400)*1000;
   const m=String(v??'').match(/^(\d+)\/(\d+)\/(\d{4}) (\d+):(\d+)/);
@@ -103,9 +113,10 @@ function readRows(rows,type){
     type,
     t:time(r[0]),
     p:String(r[1]??''),
-    d:r[5],
-    v:String(r[7]??'').trim(),
-    k:String(r[7]??'').toUpperCase().replace(/[^A-Z0-9]/g,'')
+    d:r[2],
+    v:String(r[3]??'').trim(),
+    photo:String(r[4]??'').trim(),
+    k:String(r[3]??'').toUpperCase().replace(/[^A-Z0-9]/g,'')
   })).filter(e=>e.t!=null&&e.k);
 }
 async function loadDashboard(){
@@ -130,10 +141,10 @@ function build(ev){
   ev.sort((a,b)=>a.t-b.t);
   const open={},out=[];
   for(const e of ev){
-    if(e.type==='IN'){const x={v:e.v,k:e.k,d:e.d,p:e.p.split('/')[0],in:e.t,out:null};open[e.k]=x;out.push(x);}
+    if(e.type==='IN'){const x={v:e.v,k:e.k,d:e.d,p:e.p.split('/')[0],in:e.t,out:null,inPhoto:e.photo,outPhoto:''};open[e.k]=x;out.push(x);}
     else{const x=open[e.k];
-      if(x&&e.t-x.in<=MAX){x.out=e.t;delete open[e.k];}
-      else out.push({v:e.v,k:e.k,d:e.d,p:'',in:null,out:e.t});}
+      if(x&&e.t-x.in<=MAX){x.out=e.t;x.outPhoto=e.photo;delete open[e.k];}
+      else out.push({v:e.v,k:e.k,d:e.d,p:'',in:null,out:e.t,inPhoto:'',outPhoto:e.photo});}
   }
   for(const x of out)x.s=x.in==null||x.out!=null?'OUT':'IN';
   return out.reverse();
@@ -144,7 +155,14 @@ function render(){
   const done=list.filter(x=>x.in!=null&&x.out!=null);
   const stats=[['Vehicles IN',list.filter(x=>x.in!=null).length,inIcon],['Vehicles OUT',list.filter(x=>x.out!=null).length,outIcon],['Currently Inside',list.filter(x=>x.s==='IN').length,''],['Average Stay',done.length?dur(done.reduce((a,x)=>a+x.out-x.in,0)/done.length):'—','']];
   $('stats').innerHTML=stats.map(([label,value,icon])=>'<div><span class="stat-label">'+icon+esc(label)+'</span><b>'+esc(value)+'</b></div>').join('');
-  $('rows').innerHTML=list.map(x=>'<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>').join('')||'<tr><td colspan="7">No entries match these filters.</td></tr>';
+  const photoItem=(value,label,vehicle)=>{
+    const url=safePhotoUrl(value);
+    return url?'<span class="vehicle-photo-item">'+label+'<img class="vehicle-photo" src="'+esc(url)+'" alt="'+esc(vehicle+' '+label+' photo')+'" loading="lazy" referrerpolicy="no-referrer"></span>':'';
+  };
+  $('rows').innerHTML=list.map(x=>{
+    const photos=photoItem(x.inPhoto,'IN',x.v)+photoItem(x.outPhoto,'OUT',x.v);
+    return '<tr><td><b>'+esc(x.v)+'</b></td><td><div class="vehicle-photos">'+(photos||'—')+'</div></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>';
+  }).join('')||'<tr><td colspan="8">No entries match these filters.</td></tr>';
 }
 ['from','to','q','st'].forEach(i=>$(i).oninput=render);
 </script>

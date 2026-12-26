@@ -14,6 +14,11 @@ It expects the same column positions as the original HTML:
   B = purpose (IN rows may contain purpose/extra text)
   F = driver
   H = vehicle number
+It also reads photo URLs from the columns with these exact headers:
+  In Entries:  Vehicle Photo /  वाहन फोटो
+  Out Entries: Vehicle Photo if Loaded /  यदि लोडेड हो तो वाहन का फोटो
+The dashboard displays the IN and OUT photos together in a Vehicle Photos
+column. Photo cells should contain direct HTTP or HTTPS image URLs.
 The timestamp format must be readable by JavaScript Date parsing or match
 the existing M/D/YYYY HH:MM format. Confirm the actual sheet headers/data
 before production use.

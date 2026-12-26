@@ -1,6 +1,30 @@
 const { google } = require("googleapis");
 
 const PUBLIC_SPREADSHEET_ID = "1Y4TJ6GgeJ51zZCAFhLPq2RzamepLxjLskFKXG5sWMD4";
+const IN_PHOTO_HEADER = "Vehicle Photo /  वाहन फोटो";
+const OUT_PHOTO_HEADER = "Vehicle Photo if Loaded /  यदि लोडेड हो तो वाहन का फोटो";
+
+function normalizeHeader(value) {
+  return String(value ?? "").trim().toLocaleLowerCase().replace(/\s+/g, " ");
+}
+
+function selectDashboardRows(rows, photoHeader) {
+  const headers = rows[0] || [];
+  const photoIndex = headers.findIndex(
+    (header) => normalizeHeader(header) === normalizeHeader(photoHeader)
+  );
+
+  return [
+    ["timestamp", "purpose", "driver", "vehicle", "photo"],
+    ...rows.slice(1).map((row) => [
+      row[0] ?? "",
+      row[1] ?? "",
+      row[5] ?? "",
+      row[7] ?? "",
+      photoIndex < 0 ? "" : row[photoIndex] ?? "",
+    ]),
+  ];
+}
 
 async function readPublicSheet(spreadsheetId, sheetName) {
   const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
@@ -21,9 +45,9 @@ async function readPublicSheet(spreadsheetId, sheetName) {
   }
 
   const table = payload.table || {};
-  const header = (table.cols || []).slice(0, 9).map((column) => column.label || "");
+  const header = (table.cols || []).slice(0, 26).map((column) => column.label || "");
   const rows = (table.rows || []).map((row) =>
-    (row.c || []).slice(0, 9).map((cell) => cell ? (cell.f ?? cell.v ?? "") : "")
+    (row.c || []).slice(0, 26).map((cell) => cell ? (cell.f ?? cell.v ?? "") : "")
   );
   return [header, ...rows];
 }
@@ -55,12 +79,12 @@ module.exports = async (req, res) => {
       const [inResult, outResult] = await Promise.all([
         sheets.spreadsheets.values.get({
           spreadsheetId,
-          range: "'In Entries'!A:I",
+          range: "'In Entries'!A:Z",
           valueRenderOption: "FORMATTED_VALUE",
         }),
         sheets.spreadsheets.values.get({
           spreadsheetId,
-          range: "'Out Entries'!A:I",
+          range: "'Out Entries'!A:Z",
           valueRenderOption: "FORMATTED_VALUE",
         }),
       ]);
@@ -74,8 +98,8 @@ module.exports = async (req, res) => {
     }
 
     res.status(200).json({
-      inEntries,
-      outEntries,
+      inEntries: selectDashboardRows(inEntries, IN_PHOTO_HEADER),
+      outEntries: selectDashboardRows(outEntries, OUT_PHOTO_HEADER),
       refreshedAt: new Date().toISOString(),
     });
   } catch (error) {
