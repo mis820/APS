@@ -20,16 +20,34 @@ function normalizeHeader(value) {
     .replace(/\s*\/\s*/g, " / ");
 }
 
-function findHeaderIndex(headers, names) {
+function findHeaderIndex(headers, names, matchesHeader = () => false) {
   const expected = names.map(normalizeHeader);
-  return headers.findIndex((header) => expected.includes(normalizeHeader(header)));
+  const exactIndex = headers.findIndex((header) =>
+    expected.includes(normalizeHeader(header))
+  );
+  return exactIndex >= 0
+    ? exactIndex
+    : headers.findIndex((header) => matchesHeader(normalizeHeader(header)));
 }
 
 function selectDashboardRows(rows, photoHeader) {
   const headers = rows[0] || [];
   const photoIndex = findHeaderIndex(headers, [photoHeader]);
-  const challanIndex = findHeaderIndex(headers, CHALLAN_HEADERS);
-  const documentIndex = findHeaderIndex(headers, DOCUMENT_HEADERS);
+  const challanIndex = findHeaderIndex(
+    headers,
+    CHALLAN_HEADERS,
+    (header) =>
+      (header.includes("challan") && /\bno\b|\bnumber\b|#/u.test(header)) ||
+      (header.includes("चालान") &&
+        (header.includes("संख्या") || header.includes("नंबर")))
+  );
+  const documentIndex = findHeaderIndex(
+    headers,
+    DOCUMENT_HEADERS,
+    (header) =>
+      (header.includes("document") && /\bno\b|\bnumber\b/u.test(header)) ||
+      (header.includes("दस्तावेज़") && header.includes("संख्या"))
+  );
 
   return [
     ["timestamp", "purpose", "driver", "vehicle", "photo", "challan", "documentNumber"],
