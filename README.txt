@@ -17,6 +17,10 @@ It expects the same column positions as the original HTML:
 It also reads photo URLs from the columns with these exact headers:
   In Entries:  Vehicle Photo /  वाहन फोटो
   Out Entries: Vehicle Photo if Loaded /  यदि लोडेड हो तो वाहन का फोटो
+It also displays Challan No. and Document Number / दस्तावेज़ संख्या, detected
+from those column headers rather than fixed column positions. Supported header
+labels include Challan No., Challan Number, and Document Number /
+दस्तावेज़ संख्या (or Document Number alone).
 The dashboard displays clickable IN and OUT links together in a Vehicle Photo
 URLs column. Clicking a link opens the source URL in a new tab. Photo cells
 should contain HTTP or HTTPS URLs.

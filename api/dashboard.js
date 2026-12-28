@@ -3,25 +3,44 @@ const { google } = require("googleapis");
 const PUBLIC_SPREADSHEET_ID = "1Y4TJ6GgeJ51zZCAFhLPq2RzamepLxjLskFKXG5sWMD4";
 const IN_PHOTO_HEADER = "Vehicle Photo /  वाहन फोटो";
 const OUT_PHOTO_HEADER = "Vehicle Photo if Loaded /  यदि लोडेड हो तो वाहन का फोटो";
+const CHALLAN_HEADERS = ["Challan No", "Challan No.", "Challan Number"];
+const DOCUMENT_HEADERS = [
+  "Document Number / दस्तावेज़ संख्या",
+  "Document Number",
+  "दस्तावेज़ संख्या",
+  "Document No",
+  "Document No.",
+];
 
 function normalizeHeader(value) {
-  return String(value ?? "").trim().toLocaleLowerCase().replace(/\s+/g, " ");
+  return String(value ?? "")
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/\s*\/\s*/g, " / ");
+}
+
+function findHeaderIndex(headers, names) {
+  const expected = names.map(normalizeHeader);
+  return headers.findIndex((header) => expected.includes(normalizeHeader(header)));
 }
 
 function selectDashboardRows(rows, photoHeader) {
   const headers = rows[0] || [];
-  const photoIndex = headers.findIndex(
-    (header) => normalizeHeader(header) === normalizeHeader(photoHeader)
-  );
+  const photoIndex = findHeaderIndex(headers, [photoHeader]);
+  const challanIndex = findHeaderIndex(headers, CHALLAN_HEADERS);
+  const documentIndex = findHeaderIndex(headers, DOCUMENT_HEADERS);
 
   return [
-    ["timestamp", "purpose", "driver", "vehicle", "photo"],
+    ["timestamp", "purpose", "driver", "vehicle", "photo", "challan", "documentNumber"],
     ...rows.slice(1).map((row) => [
       row[0] ?? "",
       row[1] ?? "",
       row[5] ?? "",
       row[7] ?? "",
       photoIndex < 0 ? "" : row[photoIndex] ?? "",
+      challanIndex < 0 ? "" : row[challanIndex] ?? "",
+      documentIndex < 0 ? "" : row[documentIndex] ?? "",
     ]),
   ];
 }

@@ -75,7 +75,7 @@ tbody tr:hover{background:#e9f4ff}
 <select id="st"><option value="">All statuses</option><option>IN</option><option>OUT</option></select>
 </div>
 <div class="stats" id="stats"></div>
-<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Vehicle Photo URLs</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>Vehicle</th><th>Challan No.</th><th>Document Number / दस्तावेज़ संख्या</th><th>Vehicle Photo URLs</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
 <footer class="brand-footer">
 <img class="brand-logo" src="assets/aps-logo.svg?v=6" alt="APS Amar Preet Shuttering and Scaffolding">
@@ -122,6 +122,8 @@ function readRows(rows,type){
     d:r[2],
     v:String(r[3]??'').trim(),
     photo:String(r[4]??'').trim(),
+    challan:String(r[5]??'').trim(),
+    documentNumber:String(r[6]??'').trim(),
     k:String(r[3]??'').toUpperCase().replace(/[^A-Z0-9]/g,'')
   })).filter(e=>e.t!=null&&e.k);
 }
@@ -153,10 +155,10 @@ function build(ev){
   ev.sort((a,b)=>a.t-b.t);
   const open={},out=[];
   for(const e of ev){
-    if(e.type==='IN'){const x={v:e.v,k:e.k,d:e.d,p:e.p.split('/')[0],in:e.t,out:null,inPhoto:e.photo,outPhoto:''};open[e.k]=x;out.push(x);}
+    if(e.type==='IN'){const x={v:e.v,k:e.k,d:e.d,p:e.p.split('/')[0],in:e.t,out:null,inPhoto:e.photo,outPhoto:'',challan:e.challan,documentNumber:e.documentNumber};open[e.k]=x;out.push(x);}
     else{const x=open[e.k];
-      if(x&&e.t-x.in<=MAX){x.out=e.t;x.outPhoto=e.photo;delete open[e.k];}
-      else out.push({v:e.v,k:e.k,d:e.d,p:'',in:null,out:e.t,inPhoto:'',outPhoto:e.photo});}
+      if(x&&e.t-x.in<=MAX){x.out=e.t;x.outPhoto=e.photo;x.challan=x.challan||e.challan;x.documentNumber=x.documentNumber||e.documentNumber;delete open[e.k];}
+      else out.push({v:e.v,k:e.k,d:e.d,p:'',in:null,out:e.t,inPhoto:'',outPhoto:e.photo,challan:e.challan,documentNumber:e.documentNumber});}
   }
   for(const x of out)x.s=x.in==null||x.out!=null?'OUT':'IN';
   return out.reverse();
@@ -173,8 +175,8 @@ function render(){
   };
   $('rows').innerHTML=list.map(x=>{
     const photos=photoItem(x.inPhoto,'IN')+photoItem(x.outPhoto,'OUT');
-    return '<tr><td><b>'+esc(x.v)+'</b></td><td><div class="vehicle-photos">'+(photos||'—')+'</div></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>';
-  }).join('')||'<tr><td colspan="8">No entries match these filters.</td></tr>';
+    return '<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.challan)+'</td><td>'+esc(x.documentNumber)+'</td><td><div class="vehicle-photos">'+(photos||'—')+'</div></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>';
+  }).join('')||'<tr><td colspan="10">No entries match these filters.</td></tr>';
 }
 ['from','to','q','st'].forEach(i=>$(i).oninput=render);
 </script>
