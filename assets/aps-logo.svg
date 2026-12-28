@@ -9,5 +9,6 @@
   <text x="682" y="555" fill="#75c982" text-anchor="middle"
         font-family="Georgia, 'Times New Roman', serif" font-size="170" font-weight="700">Amar Preet</text>
   <text x="682" y="730" fill="#75c982" text-anchor="middle"
-        font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="700">Shuttering | Scaffolding</text>
+        font-family="Georgia, 'Times New Roman', serif" font-size="92" font-weight="700"
+        textLength="1200" lengthAdjust="spacingAndGlyphs">Shuttering | Scaffolding</text>
 </svg>
