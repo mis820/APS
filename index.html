@@ -36,6 +36,7 @@ input:focus,select:focus{outline:3px solid #7299f455;border-color:#557be0}
 .column-picker summary::-webkit-details-marker{display:none}
 .column-picker summary::after{content:" ▾"}
 .column-options{position:absolute;top:calc(100% + 6px);left:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(420px,calc(100vw - 60px));padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 8px 24px #233d7030}
+.select-all-columns{grid-column:1/-1;justify-self:start;padding:6px 10px;border:1px solid #b9c9e3;border-radius:6px;background:var(--card);color:var(--ink);font:600 .9rem system-ui,sans-serif;cursor:pointer}
 .column-option{display:flex;align-items:center;gap:6px;min-width:0;color:var(--ink);font-size:.9rem}
 .column-option input{flex:none}
 .stats div{position:relative;overflow:hidden;flex:1 1 150px;border:0;border-radius:12px;padding:12px 14px;box-shadow:0 8px 20px #233d7018}
@@ -85,7 +86,7 @@ tbody tr:hover{background:#e9f4ff}
 <div class="stats" id="stats"></div>
 <details class="column-picker">
 <summary>Columns</summary>
-<div class="column-options" id="columnOptions"></div>
+<div class="column-options" id="columnOptions"><button class="select-all-columns" id="selectAllColumns" type="button">Select all</button></div>
 </details>
 <div class="wrap"><table><thead><tr><th>Vehicle</th><th>Challan No.</th><th>Document Number</th><th>Vehicle Photo URLs</th><th>Driver</th><th>Purpose</th><th>IN Time</th><th>OUT Time</th><th>Time IN to OUT</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 </div>
@@ -133,6 +134,11 @@ columnHeaders.forEach((header,index)=>{
   });
   label.append(input,document.createTextNode(header.textContent.trim()));
   columnOptions.append(label);
+});
+$('selectAllColumns').addEventListener('click',()=>{
+  hiddenColumns.clear();
+  columnHeaders.forEach((_,index)=>localStorage.setItem('dashboard-hidden-column-'+index,'false'));
+  applyColumnVisibility();
 });
 function setTheme(theme){
   root.dataset.theme=theme;
