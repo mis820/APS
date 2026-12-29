@@ -43,6 +43,7 @@ input:focus,select:focus{outline:3px solid #7299f455;border-color:#557be0}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px #233d7018}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:nth-child(2),.challan-cell{width:90px;max-width:90px;white-space:normal;overflow-wrap:anywhere}
 th{background:linear-gradient(100deg,#173c83,#315ed3 65%,#6249b5);color:#fff;font-weight:650}
 tbody tr:nth-child(even){background:#f4f7ff}
 tbody tr:hover{background:#e9f4ff}
@@ -175,7 +176,7 @@ function render(){
   };
   $('rows').innerHTML=list.map(x=>{
     const photos=photoItem(x.inPhoto,'IN')+photoItem(x.outPhoto,'OUT');
-    return '<tr><td><b>'+esc(x.v)+'</b></td><td>'+esc(x.challan)+'</td><td>'+esc(x.documentNumber)+'</td><td><div class="vehicle-photos">'+(photos||'—')+'</div></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>';
+    return '<tr><td><b>'+esc(x.v)+'</b></td><td class="challan-cell">'+esc(x.challan)+'</td><td>'+esc(x.documentNumber)+'</td><td><div class="vehicle-photos">'+(photos||'—')+'</div></td><td>'+esc(x.d)+'</td><td>'+esc(x.p)+'</td><td class="i">'+fmt(x.in)+'</td><td class="o">'+fmt(x.out)+'</td><td>'+(x.in!=null&&x.out!=null?dur(x.out-x.in):'—')+'</td><td class="'+(x.s==='IN'?'i':x.s==='OUT'?'o':'w')+'">'+x.s+'</td></tr>';
   }).join('')||'<tr><td colspan="10">No entries match these filters.</td></tr>';
 }
 ['from','to','q','st'].forEach(i=>$(i).oninput=render);
